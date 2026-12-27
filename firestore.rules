@@ -1,0 +1,275 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidRichNote(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() <= 120 &&
+             data.plainText is string && data.plainText.size() <= 20000 &&
+             data.spans is list && data.spans.size() <= 300 &&
+             (data.spans.size() == 0 || data.spans[0] is map) &&
+             data.accentColorHex is int &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSketchDiagram(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.paperColorHex is int &&
+             data.showGrid is bool &&
+             data.strokes is list && data.strokes.size() <= 250 &&
+             (data.strokes.size() == 0 || data.strokes[0] is map) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTodoTask(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 300 &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 500)) &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.completed is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLinkedApp(data, userId) {
+      return data.userId == userId &&
+             data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 100 &&
+             data.packageName is string && data.packageName.size() >= 1 && data.packageName.size() <= 200 &&
+             data.categoryLabel is string && data.categoryLabel.size() >= 1 && data.categoryLabel.size() <= 40 &&
+             (!('customScheme' in data) || (data.customScheme is string && data.customScheme.size() <= 200)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCustomNotification(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 2000 &&
+             data.priorityTag in ['Urgent', 'Reminder', 'Update', 'Info'] &&
+             data.targetAppName is string && data.targetAppName.size() >= 1 && data.targetAppName.size() <= 100 &&
+             data.targetPackageName is string && data.targetPackageName.size() <= 200 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBackupSnapshot(data, userId) {
+      return data.userId == userId &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+             data.summaryText is string && data.summaryText.size() <= 200 &&
+             data.payloadJson is string && data.payloadJson.size() >= 2 && data.payloadJson.size() <= 800000 &&
+             data.checksumSha256 is string && data.checksumSha256.size() == 64 &&
+             data.totalItems is int && data.totalItems >= 0 && data.totalItems <= 10000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTodoCategory(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+             data.colorHex is int &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidNormalizedName(name) {
+      return name is string && name.size() >= 3 && name.size() <= 30 && name.matches('^[a-z0-9_]+$');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 3 && data.displayName.size() <= 30 &&
+             isValidNormalizedName(data.normalizedName) &&
+             (!('photoBase64' in data) || (data.photoBase64 is string && data.photoBase64.size() <= 160000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUsernameClaim(data, claimId) {
+      return data.ownerUid == request.auth.uid &&
+             data.normalizedName == claimId &&
+             isValidNormalizedName(claimId) &&
+             data.displayName is string && data.displayName.size() >= 3 && data.displayName.size() <= 30 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/notes/{noteId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(noteId);
+      allow create: if isOwner(userId) &&
+                       isValidId(noteId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'plainText', 'spans', 'accentColorHex', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'plainText', 'spans', 'accentColorHex', 'createdAt', 'updatedAt']) &&
+                       isValidRichNote(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(noteId) &&
+                       isValidRichNote(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'plainText', 'spans', 'accentColorHex', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(noteId);
+    }
+
+    match /users/{userId}/diagrams/{diagramId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(diagramId);
+      allow create: if isOwner(userId) &&
+                       isValidId(diagramId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'paperColorHex', 'showGrid', 'strokes', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'paperColorHex', 'showGrid', 'strokes', 'createdAt', 'updatedAt']) &&
+                       isValidSketchDiagram(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(diagramId) &&
+                       isValidSketchDiagram(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'paperColorHex', 'showGrid', 'strokes', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(diagramId);
+    }
+
+    match /users/{userId}/todos/{todoId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(todoId);
+      allow create: if isOwner(userId) &&
+                       isValidId(todoId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'category', 'completed', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'note', 'category', 'completed', 'createdAt', 'updatedAt']) &&
+                       isValidTodoTask(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(todoId) &&
+                       isValidTodoTask(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'note', 'category', 'completed', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(todoId);
+    }
+
+    match /users/{userId}/linked_apps/{appId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(appId);
+      allow create: if isOwner(userId) &&
+                       isValidId(appId) &&
+                       incoming().keys().hasAll(['userId', 'appName', 'packageName', 'categoryLabel', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'appName', 'packageName', 'categoryLabel', 'customScheme', 'createdAt', 'updatedAt']) &&
+                       isValidLinkedApp(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(appId) &&
+                       isValidLinkedApp(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['appName', 'packageName', 'categoryLabel', 'customScheme', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(appId);
+    }
+
+    match /users/{userId}/notifications/{notificationId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(notificationId);
+      allow create: if isOwner(userId) &&
+                       isValidId(notificationId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'message', 'priorityTag', 'targetAppName', 'targetPackageName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'message', 'priorityTag', 'targetAppName', 'targetPackageName', 'createdAt', 'updatedAt']) &&
+                       isValidCustomNotification(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(notificationId) &&
+                       isValidCustomNotification(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'message', 'priorityTag', 'targetAppName', 'targetPackageName', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(notificationId);
+    }
+
+    match /users/{userId}/backup_snapshots/{snapshotId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(snapshotId);
+      allow create: if isOwner(userId) &&
+                       isValidId(snapshotId) &&
+                       incoming().keys().hasAll(['userId', 'label', 'summaryText', 'payloadJson', 'checksumSha256', 'totalItems', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'label', 'summaryText', 'payloadJson', 'checksumSha256', 'totalItems', 'createdAt', 'updatedAt']) &&
+                       isValidBackupSnapshot(incoming(), userId);
+      allow delete: if isOwner(userId) && isValidId(snapshotId);
+    }
+
+    match /users/{userId}/todo_categories/{categoryId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(categoryId);
+      allow create: if isOwner(userId) &&
+                       isValidId(categoryId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'colorHex', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'colorHex', 'createdAt', 'updatedAt']) &&
+                       isValidTodoCategory(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(categoryId) &&
+                       isValidTodoCategory(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'colorHex', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(categoryId);
+    }
+
+    match /user_profiles/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'normalizedName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'normalizedName', 'photoBase64', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'normalizedName', 'photoBase64', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    match /username_claims/{claimId} {
+      allow get: if isSignedIn() && isValidNormalizedName(claimId);
+      allow list: if false;
+      allow create: if isSignedIn() &&
+                       isValidNormalizedName(claimId) &&
+                       !exists(/databases/$(database)/documents/username_claims/$(claimId)) &&
+                       incoming().keys().hasAll(['ownerUid', 'displayName', 'normalizedName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['ownerUid', 'displayName', 'normalizedName', 'createdAt', 'updatedAt']) &&
+                       isValidUsernameClaim(incoming(), claimId);
+      allow update: if isSignedIn() &&
+                       isValidNormalizedName(claimId) &&
+                       existing().ownerUid == request.auth.uid &&
+                       incoming().ownerUid == existing().ownerUid &&
+                       incoming().normalizedName == existing().normalizedName &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUsernameClaim(incoming(), claimId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+      allow delete: if isSignedIn() &&
+                       isValidNormalizedName(claimId) &&
+                       existing().ownerUid == request.auth.uid;
+    }
+  }
+}

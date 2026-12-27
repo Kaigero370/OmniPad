@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Inkfolio</string>
+    <string name="tagline">Write in color, sketch diagrams, check off tasks, and notify linked apps.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="signing_in">Signing in…</string>
+    <string name="sign_out">Sign out</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_notes">Notes</string>
+    <string name="nav_sketch">Sketch</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_notify">Notify</string>
+    <string name="ai_orb_desc">Open Inkfolio AI assistant</string>
+    <string name="ai_chat_title">Inkfolio AI</string>
+    <string name="ai_chat_placeholder">Ask anything on the right time…</string>
+    <string name="ai_mode_chat">Chat</string>
+    <string name="ai_mode_image">Generate Image</string>
+    <string name="ai_image_placeholder">Describe the image to generate…</string>
+    <string name="ai_feedback_prompt">What could be improved?</string>
+    <string name="ai_feedback_thanks_like">Marked helpful — thanks!</string>
+    <string name="ai_feedback_thanks_dislike">Thanks for your feedback.</string>
+    <string name="notes_empty_title">No rich notes yet</string>
+    <string name="notes_empty_subtitle">Tap New Note to write paragraphs, color specific words, and scale headings.</string>
+    <string name="sketch_empty_title">No diagrams yet</string>
+    <string name="sketch_empty_subtitle">Pick a pen and colors to sketch flowcharts, mind maps, or quick ideas.</string>
+    <string name="tasks_empty_title">Your checklist is clear</string>
+    <string name="tasks_empty_subtitle">Add a task above. Tap its empty box to mark ✔️ and cross out the whole line.</string>
+    <string name="linked_apps_empty">Link installed share-ready apps or add a custom app target below.</string>
+    <string name="notifications_empty">No notifications shared yet. Compose one above to send to a linked app.</string>
+    <string name="notification_channel_name">Custom App Notifications</string>
+    <string name="notification_channel_desc">Custom notifications composed in Inkfolio for sharing with linked apps.</string>
+</resources>

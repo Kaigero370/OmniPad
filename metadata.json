@@ -1,0 +1,6 @@
+{
+  "name": "Inkfolio",
+  "description": "A Kotlin Jetpack Compose workspace for rich styled paragraphs, freehand multi-color diagrams, strikethrough to-do checklists, and custom notifications shared to linked apps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

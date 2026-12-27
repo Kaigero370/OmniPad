@@ -1,0 +1,391 @@
+{
+  "entities": {
+    "RichNote": {
+      "title": "RichNote",
+      "description": "A user-authored rich paragraph document with colored and resized word spans.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Document title."
+        },
+        "plainText": {
+          "type": "string",
+          "description": "Full plain text content of the note."
+        },
+        "spans": {
+          "type": "array",
+          "description": "Bounded list of styled span maps (start, end, colorHex, fontSizeSp, bold, italic)."
+        },
+        "accentColorHex": {
+          "type": "integer",
+          "description": "Card accent ARGB color integer."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp submitted via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp submitted via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "plainText", "spans", "accentColorHex", "createdAt", "updatedAt"]
+    },
+    "SketchDiagram": {
+      "title": "SketchDiagram",
+      "description": "A freehand multi-color diagram drawn with the pen studio.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Diagram title."
+        },
+        "paperColorHex": {
+          "type": "integer",
+          "description": "Canvas background ARGB color."
+        },
+        "showGrid": {
+          "type": "boolean",
+          "description": "Whether the dot guide grid is visible."
+        },
+        "strokes": {
+          "type": "array",
+          "description": "Bounded list of pen strokes (colorHex, strokeWidth, alpha, xs, ys)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp submitted via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp submitted via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "paperColorHex", "showGrid", "strokes", "createdAt", "updatedAt"]
+    },
+    "TodoTask": {
+      "title": "TodoTask",
+      "description": "A checklist task item that strikes through when tapped without deletion.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Task description."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional additional note for the task."
+        },
+        "category": {
+          "type": "string",
+          "description": "Task category label."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task checkbox is checked and line is crossed out."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp submitted via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp submitted via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "category", "completed", "createdAt", "updatedAt"]
+    },
+    "LinkedApp": {
+      "title": "LinkedApp",
+      "description": "An installed or custom external app linked for receiving custom notifications.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "appName": {
+          "type": "string",
+          "description": "Display label of the linked app."
+        },
+        "packageName": {
+          "type": "string",
+          "description": "Android package name of the target app."
+        },
+        "categoryLabel": {
+          "type": "string",
+          "description": "Category tag such as Messaging, Email, Notes, or Custom."
+        },
+        "customScheme": {
+          "type": "string",
+          "description": "Optional custom URI scheme for deep linking."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp submitted via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp submitted via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "appName", "packageName", "categoryLabel", "createdAt", "updatedAt"]
+    },
+    "CustomNotification": {
+      "title": "CustomNotification",
+      "description": "A custom notification created by the user and shared to a linked app.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Notification title."
+        },
+        "message": {
+          "type": "string",
+          "description": "Notification body message."
+        },
+        "priorityTag": {
+          "type": "string",
+          "enum": ["Urgent", "Reminder", "Update", "Info"],
+          "description": "Priority classification tag."
+        },
+        "targetAppName": {
+          "type": "string",
+          "description": "Display name of the target app."
+        },
+        "targetPackageName": {
+          "type": "string",
+          "description": "Target Android package name or empty string for chooser."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp submitted via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp submitted via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "message", "priorityTag", "targetAppName", "targetPackageName", "createdAt", "updatedAt"]
+    },
+    "BackupSnapshot": {
+      "title": "BackupSnapshot",
+      "description": "A user-owned point-in-time workspace backup snapshot for in-app restore points.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "label": {
+          "type": "string",
+          "description": "User-facing label for the restore point."
+        },
+        "summaryText": {
+          "type": "string",
+          "description": "Human-readable counts summary of backed up items."
+        },
+        "payloadJson": {
+          "type": "string",
+          "description": "Serialized JSON backup payload containing notes, diagrams, todos, linked apps, and notifications."
+        },
+        "checksumSha256": {
+          "type": "string",
+          "description": "SHA-256 hex digest of payloadJson for integrity verification."
+        },
+        "totalItems": {
+          "type": "integer",
+          "description": "Total number of backed-up items in this snapshot."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp submitted via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp submitted via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "label", "summaryText", "payloadJson", "checksumSha256", "totalItems", "createdAt", "updatedAt"]
+    },
+    "TodoCategory": {
+      "title": "TodoCategory",
+      "description": "A user-created custom to-do task category with a color tag.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Custom category display name."
+        },
+        "colorHex": {
+          "type": "integer",
+          "description": "ARGB color integer for the category badge."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp submitted via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp submitted via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "name", "colorHex", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User-owned profile record storing custom profile name, normalized handle, and optional compressed profile photo.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public profile display name (3 to 30 characters)."
+        },
+        "normalizedName": {
+          "type": "string",
+          "description": "Normalized lowercase alphanumeric/underscore handle used for uniqueness checks."
+        },
+        "photoBase64": {
+          "type": "string",
+          "description": "Optional compressed JPEG avatar image encoded as base64."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp submitted via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp submitted via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "displayName", "normalizedName", "createdAt", "updatedAt"]
+    },
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Uniqueness lock record keyed by normalized profile name without PII.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID holding this name claim."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display casing associated with this claim."
+        },
+        "normalizedName": {
+          "type": "string",
+          "description": "Normalized lowercase handle matching the document ID."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp submitted via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp submitted via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["ownerUid", "displayName", "normalizedName", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/notes/{noteId}": {
+      "schema": {
+        "$ref": "#/entities/RichNote"
+      },
+      "description": "User-owned rich text paragraph notes."
+    },
+    "/users/{userId}/diagrams/{diagramId}": {
+      "schema": {
+        "$ref": "#/entities/SketchDiagram"
+      },
+      "description": "User-owned freehand pen diagrams."
+    },
+    "/users/{userId}/todos/{todoId}": {
+      "schema": {
+        "$ref": "#/entities/TodoTask"
+      },
+      "description": "User-owned strikethrough checklist tasks."
+    },
+    "/users/{userId}/todo_categories/{categoryId}": {
+      "schema": {
+        "$ref": "#/entities/TodoCategory"
+      },
+      "description": "User-owned custom to-do categories."
+    },
+    "/users/{userId}/linked_apps/{appId}": {
+      "schema": {
+        "$ref": "#/entities/LinkedApp"
+      },
+      "description": "User-owned linked external apps."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": {
+        "$ref": "#/entities/CustomNotification"
+      },
+      "description": "User-owned custom notifications shared to linked apps."
+    },
+    "/users/{userId}/backup_snapshots/{snapshotId}": {
+      "schema": {
+        "$ref": "#/entities/BackupSnapshot"
+      },
+      "description": "User-owned cloud restore point snapshots."
+    },
+    "/user_profiles/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user-owned profile data including display name and optional avatar."
+    },
+    "/username_claims/{claimId}": {
+      "schema": {
+        "$ref": "#/entities/UsernameClaim"
+      },
+      "description": "Normalized username uniqueness registry for profile name availability checks."
+    }
+  }
+}
